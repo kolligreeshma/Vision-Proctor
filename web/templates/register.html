@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Student - Vision Proctor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .register-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+
+        .register-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .video-preview {
+            position: relative;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            margin: 1.5rem 0;
+        }
+
+        #registerVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .instruction-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1.5rem;
+            color: white;
+            text-align: center;
+        }
+
+        .instruction-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .instruction-subtext {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .angle-progress {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .angle-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .angle-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .angle-circle.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .angle-circle.completed {
+            border-color: var(--success);
+            background: var(--success);
+            color: white;
+        }
+
+        .angle-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .angle-label.active {
+            color: var(--primary);
+        }
+
+        .angle-label.completed {
+            color: var(--success);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn-large {
+            width: 100%;
+            padding: 1rem 2rem;
+            font-size: 1.125rem;
+        }
+
+        .success-message {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid var(--success);
+            color: var(--success);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid var(--danger);
+            color: var(--danger);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">👁️</div>
+                <div class="logo-text">
+                    <h1>Vision Proctor</h1>
+                    <p>Student Registration</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="/" class="btn btn-primary">← Back to Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="register-container">
+        <div class="register-card">
+            <h2 style="margin-bottom: 1rem;">Register New Student</h2>
+            <p style="color: #64748b; margin-bottom: 2rem;">
+                Capture your face from 3 different angles for accurate recognition
+            </p>
+
+            <!-- Student Name Input -->
+            <div class="form-group">
+                <label class="form-label" for="studentName">Student Name</label>
+                <input type="text" id="studentName" class="form-input" placeholder="Enter full name" required>
+            </div>
+
+            <!-- Angle Progress -->
+            <div class="angle-progress">
+                <div class="angle-step">
+                    <div class="angle-circle" id="frontCircle">📷</div>
+                    <span class="angle-label" id="frontLabel">Front</span>
+                </div>
+                <div class="angle-step">
+                    <div class="angle-circle" id="leftCircle">👈</div>
+                    <span class="angle-label" id="leftLabel">Left</span>
+                </div>
+                <div class="angle-step">
+                    <div class="angle-circle" id="rightCircle">👉</div>
+                    <span class="angle-label" id="rightLabel">Right</span>
+                </div>
+            </div>
+
+            <!-- Video Preview -->
+            <div class="video-preview">
+                <video id="registerVideo" autoplay></video>
+                <div class="instruction-overlay" id="instructionOverlay">
+                    <div class="instruction-text" id="instructionText">Look straight at the camera</div>
+                    <div class="instruction-subtext">Press the button below to capture</div>
+                </div>
+            </div>
+
+            <!-- Capture Button -->
+            <button class="btn btn-primary btn-large" id="captureBtn" disabled>
+                Start Registration
+            </button>
+
+            <!-- Messages -->
+            <div id="messageContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('registerVideo');
+        const captureBtn = document.getElementById('captureBtn');
+        const studentNameInput = document.getElementById('studentName');
+        const messageContainer = document.getElementById('messageContainer');
+
+        let currentAngle = 0;
+        const angles = ['front', 'left', 'right'];
+        const instructions = [
+            'Look straight at the camera',
+            'Turn your head slightly to the LEFT',
+            'Turn your head slightly to the RIGHT'
+        ];
+        const capturedImages = [];
+        let stream = null;
+
+        // Start camera
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 640, height: 480 }
+                });
+                video.srcObject = stream;
+                captureBtn.disabled = false;
+                captureBtn.textContent = 'Capture Front View';
+                updateUI();
+            } catch (err) {
+                showError('Could not access camera: ' + err.message);
+            }
+        }
+
+        // Update UI for current angle
+        function updateUI() {
+            const angle = angles[currentAngle];
+            document.getElementById('instructionText').textContent = instructions[currentAngle];
+
+            // Update circles
+            angles.forEach((a, i) => {
+                const circle = document.getElementById(a + 'Circle');
+                const label = document.getElementById(a + 'Label');
+
+                circle.classList.remove('active', 'completed');
+                label.classList.remove('active', 'completed');
+
+                if (i < currentAngle) {
+                    circle.classList.add('completed');
+                    label.classList.add('completed');
+                    circle.textContent = '✓';
+                } else if (i === currentAngle) {
+                    circle.classList.add('active');
+                    label.classList.add('active');
+                }
+            });
+        }
+
+        // Capture image
+        function captureImage() {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            return canvas.toDataURL('image/jpeg');
+        }
+
+        // Capture button click
+        captureBtn.addEventListener('click', async () => {
+            if (!studentNameInput.value.trim()) {
+                showError('Please enter student name first');
+                studentNameInput.focus();
+                return;
+            }
+
+            if (currentAngle < 3) {
+                // Capture current angle
+                const imageData = captureImage();
+                capturedImages.push({
+                    angle: angles[currentAngle],
+                    data: imageData
+                });
+
+                currentAngle++;
+
+                if (currentAngle < 3) {
+                    updateUI();
+                    captureBtn.textContent = `Capture ${angles[currentAngle].charAt(0).toUpperCase() + angles[currentAngle].slice(1)} View`;
+                } else {
+                    // All angles captured, submit
+                    captureBtn.disabled = true;
+                    captureBtn.textContent = 'Processing...';
+                    await submitRegistration();
+                }
+            }
+        });
+
+        // Submit registration
+        async function submitRegistration() {
+            try {
+                const response = await fetch('/register_student', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: studentNameInput.value.trim(),
+                        images: capturedImages
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess('Student registered successfully!');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    showError(result.error || 'Registration failed');
+                    resetRegistration();
+                }
+            } catch (err) {
+                showError('Error: ' + err.message);
+                resetRegistration();
+            }
+        }
+
+        // Reset registration
+        function resetRegistration() {
+            currentAngle = 0;
+            capturedImages.length = 0;
+            updateUI();
+            captureBtn.disabled = false;
+            captureBtn.textContent = 'Capture Front View';
+        }
+
+        // Show messages
+        function showSuccess(message) {
+            messageContainer.innerHTML = `<div class="success-message">${message}</div>`;
+        }
+
+        function showError(message) {
+            messageContainer.innerHTML = `<div class="error-message">${message}</div>`;
+        }
+
+        // Enable name input
+        studentNameInput.addEventListener('input', () => {
+            if (studentNameInput.value.trim() && stream) {
+                captureBtn.disabled = false;
+            }
+        });
+
+        // Start camera on load
+        startCamera();
+    </script>
+</body>
+
+</html>

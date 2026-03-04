@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision Proctor - Exam Monitoring Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">👁️</div>
+                <div class="logo-text">
+                    <h1>Vision Proctor</h1>
+                    <p>AI-Powered Exam Monitoring System</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="/manage_students" class="btn btn-secondary" style="margin-right: 0.5rem;">
+                    👥 Manage Students
+                </a>
+                <a href="/register" class="btn btn-primary" style="margin-right: 0.5rem;">
+                    👤 Register Student
+                </a>
+                <button class="btn btn-primary" id="generateReport">
+                    📊 Generate Report
+                </button>
+                <button class="btn btn-success" id="startStopBtn">
+                    ▶️ Start Monitoring
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Video Feed Section -->
+            <div class="video-section">
+                <div class="section-header">
+                    <h2 class="section-title">Live Camera Feed</h2>
+                    <span class="status-badge">
+                        <span class="status-dot"></span>
+                        Monitoring Stopped
+                    </span>
+                </div>
+                <div class="video-container">
+                    <img id="videoFeed" src="{{ url_for('video_feed') }}" alt="Live Camera Feed">
+                    <div class="video-overlay">
+                        <div class="video-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">FPS</span>
+                                <span class="stat-value" id="fps">30</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Faces</span>
+                                <span class="stat-value" id="facesCount">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Duration</span>
+                                <span class="stat-value" id="duration">00:00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="stats-section">
+                <div class="stat-card students">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-number" id="totalStudents">0</div>
+                            <div class="stat-description">Total Students</div>
+                        </div>
+                        <div class="stat-card-icon">👥</div>
+                    </div>
+                </div>
+
+                <div class="stat-card attendance">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-number" id="attendanceCount">0</div>
+                            <div class="stat-description">Attendance Marked</div>
+                        </div>
+                        <div class="stat-card-icon">✅</div>
+                    </div>
+                </div>
+
+                <div class="stat-card violations">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-number" id="violationsCount">0</div>
+                            <div class="stat-description">Total Violations</div>
+                        </div>
+                        <div class="stat-card-icon">⚠️</div>
+                    </div>
+                </div>
+
+                <div class="stat-card phones">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-number" id="phonesCount">0</div>
+                            <div class="stat-description">Mobile Phones Detected</div>
+                        </div>
+                        <div class="stat-card-icon">📱</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Grid -->
+        <div class="students-section">
+            <h2 class="section-title" style="margin-bottom: 1.5rem; color: white;">Student Monitoring</h2>
+            <div class="students-grid" id="studentsGrid">
+                <!-- Student cards will be dynamically added here -->
+            </div>
+        </div>
+
+        <!-- Violations Timeline -->
+        <div class="violations-section">
+            <div class="section-header">
+                <h2 class="section-title">Recent Violations</h2>
+            </div>
+            <div class="violations-list" id="violationsList">
+                <!-- Violations will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Container -->
+    <div id="alertContainer"></div>
+
+    <!-- Socket.IO -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+
+</html>
